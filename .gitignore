@@ -1,0 +1,54 @@
+# ---------- Secrets / local config ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Data (ITCH files are GBs - never commit) ----------
+# Ignore everything under data/ ...
+data/**
+# ...but keep the folder structure and the tiny sample file
+!data/
+!data/raw/
+!data/raw/sample_itch.bin
+!data/**/.gitkeep
+
+# Safety net: never commit ITCH dumps or partial downloads anywhere in the repo
+*.gz
+*.part
+*.parquet
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- C++ build output ----------
+build/
+cmake-build-*/
+out/
+*.o
+*.obj
+*.exe
+*.a
+*.lib
+*.so
+*.dll
+*.pdb
+*.ilk
+
+# ---------- IDEs ----------
+.vs/
+.vscode/
+.idea/
+CMakeSettings.json
+compile_commands.json
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+desktop.ini
