@@ -46,7 +46,7 @@ if not (data_dir/"parsed").exists():
     data_dir/"parsed".mkdir(parents=True)
 
 print("Parsing...")
-max = (MAX_MESSAGES - 1)
+max = MAX_MESSAGES
 with open(INPUT_DIR, "rb") as i, open(OUTPUT_DIR, "w", newline="") as o:
     while True:
         length = i.read(2)
@@ -76,7 +76,7 @@ with open(INPUT_DIR, "rb") as i, open(OUTPUT_DIR, "w", newline="") as o:
             else:
                 max -= 1
 
-      
+# Note some fields are still improperly represented (timestamp, price, etc)   
 
 
 
