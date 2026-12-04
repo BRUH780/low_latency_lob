@@ -12,7 +12,6 @@ OUTPUT_DIR = data_dir/"book"/"python"     # seperate folders for outputs from cp
 # Create a level 3 lob(snapshots of the lob) at specific timestamps throughout the day
 df = pl.read_csv(INPUT_DIR)
 STOCK_LOCATE = (df.columns)[1] # AAPL's stock locate
-RELEVANT_MESSAGE_TYPES = ["A", "F", "E", "C", "X", "D", "U"]
 if len(sys.argv) == 1:
     snapshot_time = "09:00:00" # EST
 else:
@@ -116,14 +115,12 @@ class OrderBook():
         for idx in range(n):
             idx = n - 1 - idx
             print(f"ASK: ${((s_l3[idx][0])/10**4):.2f} | {s_l3[idx][1:][0]}")
-        print(f"---------- SPREAD: {spread:.4f} ----------")
+        print(f"---------- SPREAD: {spread:.2f} ----------")
         for idx in range(n):
-            print(f"BID: {((b_l3[idx][0])/10**4):.2f} | {b_l3[idx][1:][0]}")
+            print(f"BID: ${((b_l3[idx][0])/10**4):.2f} | {b_l3[idx][1:][0]}")
     
-
-        
-                
-
 book = OrderBook(df)
 book.construct_book()
+book.compute_l1_lob()
+print("\n")
 book.compute_l3_lob(3)
