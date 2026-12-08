@@ -14,6 +14,7 @@ DATE = os.getenv("DATE")
 if DATA_DIR:
     data_dir = Path(DATA_DIR)
     raw_dir = data_dir/"raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
 else:
     sys.exit("Input a valid data path in .env")
 

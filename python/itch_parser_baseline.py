@@ -43,7 +43,7 @@ ITCH_FORMATS = {
 }
 
 if not (data_dir/"parsed").exists():
-    data_dir/"parsed".mkdir(parents=True)
+    (data_dir/"parsed").mkdir(parents=True, exist_ok=True)
 
 print("Parsing...")
 max = MAX_MESSAGES
