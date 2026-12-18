@@ -4,6 +4,7 @@ from pathlib import Path
 from struct import *
 import csv
 import sys
+import sys
 
 load_dotenv()
 data_dir = os.getenv("DATA_DIR")
@@ -11,8 +12,13 @@ data_dir = Path(data_dir)
 INPUT_DIR = data_dir/"raw"/"itch_raw.bin"
 OUTPUT_DIR = data_dir/"parsed"/"baseline_parsed.csv"
 BASELINE_TICKER =   "AAPL" # Only parse AAPL messages to keep the baseline file small
-BASELINE_STOCK_LOCATE = None
-MAX_MESSAGES = 100000
+baseline_stock_locate = None
+
+if len(sys.argv) == 1:
+    max = 100_000
+else:
+    max = int(sys.argv[1])
+    max_msgs = max
 
 ## Baseline parser will focus only on correctness and not on speed
 HEADER = ["H", "H", "6s"]  # stock locate, tracking number, timestamp
@@ -46,7 +52,6 @@ if not (data_dir/"parsed").exists():
     (data_dir/"parsed").mkdir(parents=True, exist_ok=True)
 
 print("Parsing...")
-max = MAX_MESSAGES
 with open(INPUT_DIR, "rb") as i, open(OUTPUT_DIR, "w", newline="") as o:
     while True:
         length = i.read(2)
@@ -66,13 +71,13 @@ with open(INPUT_DIR, "rb") as i, open(OUTPUT_DIR, "w", newline="") as o:
                 field = int.from_bytes(field)
             all_fields.append(field)
         if all_fields[0] == "R" and all_fields[4] == BASELINE_TICKER:
-            BASELINE_STOCK_LOCATE = all_fields[1]
+            baseline_stock_locate = all_fields[1]
 
-        if all_fields[1] == BASELINE_STOCK_LOCATE:
+        if all_fields[1] == baseline_stock_locate:
             write_csv = csv.writer(o)
             write_csv.writerow(all_fields)
             if max == 0:
-                sys.exit(f"{MAX_MESSAGES} {BASELINE_TICKER} messages parsed and saved to {OUTPUT_DIR}")
+                sys.exit(f"{max_msgs} {BASELINE_TICKER} messages parsed and saved to {OUTPUT_DIR}")
             else:
                 max -= 1
 

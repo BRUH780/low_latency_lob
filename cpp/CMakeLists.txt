@@ -12,9 +12,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Write compile_commands.json so editors (VS Code, clangd) understand the build.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The program: one executable built from main.cpp. Add more .cpp files to this list as you create them.
+# The program: one executable built from itch_parser.cpp. Add more .cpp files to this list as you create them.
 add_executable(itch_parser
-    src/main.cpp
+    src/itch_parser.cpp
+    src/itch_modes.cpp
 )
 
 # Let your .cpp files #include headers from cpp/include/.
