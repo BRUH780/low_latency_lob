@@ -86,6 +86,7 @@ class OrderBook():
         print(f"----- SPREAD: ${(spread / 10**4):.2f} -----")
         print(f"BID:  ${(best_buy_price / 10**4):.2f} x {buy_shares} shares")
         print("-" * 40)
+        print("\n")
 
     def compute_l3_lob(self, n):
         self.s_df = self.book_df.filter(pl.col("side") == "S")
@@ -118,9 +119,9 @@ class OrderBook():
         print(f"---------- SPREAD: {spread:.2f} ----------")
         for idx in range(n):
             print(f"BID: ${((b_l3[idx][0])/10**4):.2f} | {b_l3[idx][1:][0]}")
+        print("\n")
     
 book = OrderBook(df)
 book.construct_book()
 book.compute_l1_lob()
-print("\n")
-book.compute_l3_lob(3)
+book.compute_l3_lob(10)
