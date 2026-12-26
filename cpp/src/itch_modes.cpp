@@ -1,16 +1,16 @@
 #include "itch_parser.hpp"
 #include <string>
 #include <vector>
-#include <queue>
 #include <map>
 #include <cstdint>
 #include <fstream>
 #include <algorithm>
 #include <iostream>
+#include <functional>
 
 
 // count total messages in the day
-std::uint64_t count_total_messages(std::string path = "/home/zhixuan/projects/low_latency_lob/data/raw/itch_raw.bin") {
+std::uint64_t count_total_messages(std::string path) {
     std::vector<char> buffer(4*1024*1024);
     std::uint64_t total_msgs = 0;
 
@@ -45,110 +45,76 @@ std::uint64_t count_total_messages(std::string path = "/home/zhixuan/projects/lo
 // order replaced: U
 // these are all the orders relevant to a L3 LOB
 
-struct Order {
-    std::uint64_t ref;
-    std::uint64_t price;
-    std::uint64_t shares;
-    std::uint64_t timestamp;
-    char side;
-};
-
-
-class Book {
-public:
-    std::vector<Order> buy, sell;
-
-public:
-    void add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp) {
-        Order add;
-        add.ref = ref;
-        add.price = price;
-        add.side = side;
-        add.shares = shares;
-        add.timestamp = timestamp;
-        if (add.side == 'b') {
-            buy.push_back(add);
-        }
-        else if (add.side == 's') {
-            sell.push_back(add);
-        }
-        else {std::cout << "This should not appear" << std::endl;}
+void Book::add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp) {
+    Order add_order(side, ref, price, shares, timestamp);
+    if (add_order.side == 'B') {
+        buy.push_back(add_order);
     }
-
-    void execute_order(char side, std::uint64_t ref, std::uint64_t shares) {
-        if (side == 'b') {
-            auto it = std::ranges::find(buy, ref, &Order::ref);   
-            if (it != buy.end()) {          
-                it->shares -= shares;
-                if (it->shares == 0) {
-                    buy.erase(it);
-                }
-            }
-        }
-        else if (side == 's') {
-            auto it = std::ranges::find(sell, ref, &Order::ref);   
-            if (it != sell.end()) {          
-                it->shares -= shares;
-                if (it->shares == 0) {
-                    sell.erase(it);
-                }
-            }
-        }
-        else {std::cout << "This should not appear" << std::endl;}
+    else if (add_order.side == 'S') {
+        sell.push_back(add_order);
     }
+    else {std::cout << "This should not appear" << std::endl;}
+}
 
-    void delete_order(char side, std::uint64_t ref) {
-        if (side == 'b') {
-            auto it = std::ranges::find(buy, ref, &Order::ref);
-            if (it != buy.end()) {
+void Book::execute_order(char side, std::uint64_t ref, std::uint64_t shares) {
+    auto it_b = std::ranges::find(buy, ref, &Order::ref);
+    auto it_s = std::ranges::find(sell, ref, &Order::ref);
+    if (it_b != buy.end()) {
+        auto it = std::ranges::find(buy, ref, &Order::ref);   
+        if (it != buy.end()) {          
+            it->shares -= shares;
+            if (it->shares == 0) {
                 buy.erase(it);
             }
         }
-        else if (side == 's') {
-            auto it = std::ranges::find(sell, ref, &Order::ref);
-            if (it != sell.end()) {
+    }
+    else if (it_s != sell.end()) {
+        auto it = std::ranges::find(sell, ref, &Order::ref);   
+        if (it != sell.end()) {          
+            it->shares -= shares;
+            if (it->shares == 0) {
                 sell.erase(it);
             }
         }
-        else {std::cout << "This should not appear" << std::endl;}
     }
+    else {std::cout << "This should not appear" << std::endl;}
+}
 
-    void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp) {
-        auto it_b = std::ranges::find(buy, original_order_ref, &Order::ref);
-        auto it_s = std::ranges::find(sell, original_order_ref, &Order::ref);
-        if (it_b != buy.end()) {
-            Order new_order;
-            new_order.ref = new_order_ref;
-            new_order.price = price;
-            new_order.side = 'b';
-            new_order.shares = shares;
-            new_order.timestamp = timestamp;
-            buy.erase(it_b);
-            buy.push_back(new_order);
+void Book::delete_order(std::uint64_t ref) {
+    auto it_b = std::ranges::find(buy, ref, &Order::ref);
+    auto it_s = std::ranges::find(sell, ref, &Order::ref);
+    if (it_b != buy.end()) {
+        auto it = std::ranges::find(buy, ref, &Order::ref);
+        if (it != buy.end()) {
+            buy.erase(it);
         }
-        else if (it_s != sell.end()) {
-            Order new_order;
-            new_order.ref = new_order_ref;
-            new_order.price = price;
-            new_order.side = 's';
-            new_order.shares = shares;
-            new_order.timestamp = timestamp;
-            sell.erase(it_s);
-            sell.push_back(new_order);
+    }
+    else if (it_s != sell.end()) {
+        auto it = std::ranges::find(sell, ref, &Order::ref);
+        if (it != sell.end()) {
+            sell.erase(it);
         }
-        else {std::cout << "This should not appear" << std::endl;}
     }
+    else {std::cout << "This should not appear" << std::endl;}
+}
 
-    void current_book() {
- 
-
+void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp) {
+    auto it_b = std::ranges::find(buy, original_order_ref, &Order::ref);
+    auto it_s = std::ranges::find(sell, original_order_ref, &Order::ref);
+    if (it_b != buy.end()) {
+        Order new_order('B', new_order_ref, price, shares, timestamp);
+        buy.erase(it_b);
+        buy.push_back(new_order);
     }
-        
+    else if (it_s != sell.end()) {
+        Order new_order('S', new_order_ref, price, shares, timestamp);
+        sell.erase(it_s);
+        sell.push_back(new_order);
+    }
+    else {std::cout << "This should not appear" << std::endl;}
+}
 
 
+std::vector<Order> Book::get_buy() {return buy;}
 
-
-};
-
-// TOFIX: uppercase 'B' and 'S'
-// TOFIX: delete and execute doesnt provide sides, use same logic as replace order to identify.
+std::vector<Order> Book::get_sell() {return sell;}

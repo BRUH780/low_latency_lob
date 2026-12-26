@@ -16,6 +16,7 @@ baseline_stock_locate = None
 
 if len(sys.argv) == 1:
     max = 100_000
+    max_msgs = max
 else:
     max = int(sys.argv[1])
     max_msgs = max

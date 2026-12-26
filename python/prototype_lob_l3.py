@@ -80,7 +80,7 @@ class OrderBook():
 
         spread = (best_sell_price - best_buy_price)
 
-        print(f"L1 ORDER BOOK")
+        print("L1 ORDER BOOK")
         print("-" * 40)
         print(f"ASK:  ${(best_sell_price / 10**4):.2f} x {sell_shares} shares")
         print(f"----- SPREAD: ${(spread / 10**4):.2f} -----")

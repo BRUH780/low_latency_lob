@@ -1,5 +1,51 @@
 #pragma once
 #include <string>
 #include <cstdint>
+#include <vector>
+#include <map>
 
 std::uint64_t count_total_messages(std::string path);
+
+struct Order {
+public:
+    std::uint64_t ref {};
+    std::uint64_t price {};
+    std::uint64_t shares {};
+    std::uint64_t timestamp {};
+    char side {};
+
+    Order() = default;
+    Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param) {
+        ref = ref_param;
+        if (time_param <= 864e11) {timestamp = time_param;}
+        shares = shares_param;
+        price = price_param;
+        if (side_param == 'B' or side_param == 'S') {side = side_param;}
+    }
+};
+
+class Book {
+private:
+    std::vector<Order> buy, sell;
+
+public:
+    void add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp);
+    void execute_order(char side, std::uint64_t ref, std::uint64_t shares);
+    void delete_order(std::uint64_t ref);
+    void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp);
+    std::vector<Order> get_buy();
+    std::vector<Order> get_sell();
+};
+
+class Parser {
+private:
+    std::uint64_t total_message_count {};
+    std::map<char, std::uint64_t> type_counter;
+
+public:
+    Parser() = default;
+    
+    
+
+
+};
