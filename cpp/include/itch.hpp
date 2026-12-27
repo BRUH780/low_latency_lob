@@ -30,22 +30,23 @@ private:
 
 public:
     void add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp);
-    void execute_order(char side, std::uint64_t ref, std::uint64_t shares);
+    void execute_order(std::uint64_t ref, std::uint64_t shares);
     void delete_order(std::uint64_t ref);
     void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp);
     std::vector<Order> get_buy();
     std::vector<Order> get_sell();
 };
 
+unsigned char parse_char(const char* msg);
+std::uint64_t parse_int(const char* msg, std::uint8_t num_bytes);
+
 class Parser {
 private:
     std::uint64_t total_message_count {};
-    std::map<char, std::uint64_t> type_counter;
 
 public:
-    Parser() = default;
-    
-    
+    void add_a(const char* msg, Book& order_book);
+    void execute_e(const char* msg, Book& order_book);
 
-
+    std::uint64_t get_total_message_count();
 };

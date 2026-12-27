@@ -14,8 +14,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # The program: one executable built from itch_parser.cpp. Add more .cpp files to this list as you create them.
 add_executable(itch_parser
-    src/itch_parser.cpp
+    src/main.cpp
     src/itch_modes.cpp
+    src/parser.cpp
 )
 
 # Let your .cpp files #include headers from cpp/include/.

@@ -1,4 +1,4 @@
-#include "itch_parser.hpp"
+#include "itch.hpp"
 #include <string>
 #include <vector>
 #include <map>
@@ -8,7 +8,6 @@
 #include <iostream>
 #include <functional>
 
-
 // count total messages in the day
 std::uint64_t count_total_messages(std::string path) {
     std::vector<char> buffer(4*1024*1024);
@@ -17,12 +16,12 @@ std::uint64_t count_total_messages(std::string path) {
     std::ifstream file(path);
     while (true) {
         file.read(buffer.data(), buffer.size());
-        std::uint64_t position = 0;
+        std::uint64_t position {};
         std::uint64_t block_size = file.gcount();
         if (block_size == 0) {break;}
         while (position+2 <= block_size) {
-            std::uint16_t length = (std::uint64_t(static_cast<std::uint8_t>(buffer[position])) << 8) // Convert to Big-endian
-                     |  std::uint64_t(static_cast<std::uint8_t>(buffer[position+1]));
+            std::uint16_t length = (std::uint16_t(static_cast<std::uint8_t>(buffer[position])) << 8) // Convert to Big-endian
+                     |  std::uint16_t(static_cast<std::uint8_t>(buffer[position+1]));
             
             if (position + length + 2 > block_size) {break;}
             else {
@@ -53,10 +52,10 @@ void Book::add_order(char side, std::uint64_t ref, std::uint64_t price, std::uin
     else if (add_order.side == 'S') {
         sell.push_back(add_order);
     }
-    else {std::cout << "This should not appear" << std::endl;}
+    else {std::cout << "This should not appear (add_order)" << std::endl;}
 }
 
-void Book::execute_order(char side, std::uint64_t ref, std::uint64_t shares) {
+void Book::execute_order(std::uint64_t ref, std::uint64_t shares) {
     auto it_b = std::ranges::find(buy, ref, &Order::ref);
     auto it_s = std::ranges::find(sell, ref, &Order::ref);
     if (it_b != buy.end()) {
@@ -77,7 +76,7 @@ void Book::execute_order(char side, std::uint64_t ref, std::uint64_t shares) {
             }
         }
     }
-    else {std::cout << "This should not appear" << std::endl;}
+    else {std::cout << "This should not appear (execute order)" << std::endl;}
 }
 
 void Book::delete_order(std::uint64_t ref) {
@@ -95,7 +94,7 @@ void Book::delete_order(std::uint64_t ref) {
             sell.erase(it);
         }
     }
-    else {std::cout << "This should not appear" << std::endl;}
+    else {std::cout << "This should not appear (delete order)" << std::endl;}
 }
 
 void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp) {
@@ -111,10 +110,8 @@ void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_ord
         sell.erase(it_s);
         sell.push_back(new_order);
     }
-    else {std::cout << "This should not appear" << std::endl;}
+    else {std::cout << "This should not appear (replace_order)" << std::endl;}
 }
 
-
 std::vector<Order> Book::get_buy() {return buy;}
-
 std::vector<Order> Book::get_sell() {return sell;}
