@@ -6,6 +6,10 @@
 
 std::uint64_t count_total_messages(std::string path);
 
+unsigned char parse_char(const unsigned char* msg);
+
+std::uint64_t parse_int(const unsigned char* msg, std::uint8_t num_bytes);
+
 struct Order {
 public:
     std::uint64_t ref {};
@@ -15,13 +19,7 @@ public:
     char side {};
 
     Order() = default;
-    Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param) {
-        ref = ref_param;
-        if (time_param <= 864e11) {timestamp = time_param;}
-        shares = shares_param;
-        price = price_param;
-        if (side_param == 'B' or side_param == 'S') {side = side_param;}
-    }
+    Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param);
 };
 
 class Book {
@@ -37,16 +35,18 @@ public:
     std::vector<Order> get_sell();
 };
 
-unsigned char parse_char(const char* msg);
-std::uint64_t parse_int(const char* msg, std::uint8_t num_bytes);
-
 class Parser {
 private:
     std::uint64_t total_message_count {};
 
 public:
-    void add_a(const char* msg, Book& order_book);
-    void execute_e(const char* msg, Book& order_book);
+    void add_a(const unsigned char* msg, Book& order_book);
+    void add_f(const unsigned char* msg, Book& order_book);
+    void execute_e(const unsigned char* msg, Book& order_book);
+    void execute_c(const unsigned char* msg, Book& order_book);
+    void cancel_x(const unsigned char* msg, Book& order_book);
+    void delete_d(const unsigned char* msg, Book& order_book);
+    void replace_u(const unsigned char* msg, Book& order_book);
 
     std::uint64_t get_total_message_count();
 };

@@ -38,6 +38,14 @@ std::uint64_t count_total_messages(std::string path) {
     return total_msgs;
 }
 
+Order::Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param) {
+        ref = ref_param;
+        if (time_param <= 864e11) {timestamp = time_param;}
+        shares = shares_param;
+        price = price_param;
+        if (side_param == 'B' or side_param == 'S') {side = side_param;}
+    }
+
 // add order: A, F
 // order executed/ cancelled : E, C, X (all will have same effect on the book)
 // order deleted: D
@@ -76,7 +84,7 @@ void Book::execute_order(std::uint64_t ref, std::uint64_t shares) {
             }
         }
     }
-    else {std::cout << "This should not appear (execute order)" << std::endl;}
+    else {std::cout << "This should not appear (execute order) "<< ref << std::endl;}
 }
 
 void Book::delete_order(std::uint64_t ref) {
@@ -94,7 +102,7 @@ void Book::delete_order(std::uint64_t ref) {
             sell.erase(it);
         }
     }
-    else {std::cout << "This should not appear (delete order)" << std::endl;}
+    else {std::cout << "This should not appear (delete order) " << ref << std::endl;}
 }
 
 void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp) {
