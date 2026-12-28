@@ -8,6 +8,8 @@ std::uint64_t count_total_messages(std::string path);
 
 unsigned char parse_char(const unsigned char* msg);
 
+std::string parse_alpha(const unsigned char* msg, std::uint8_t num_bytes);
+
 std::uint64_t parse_int(const unsigned char* msg, std::uint8_t num_bytes);
 
 struct Order {
@@ -38,8 +40,12 @@ public:
 class Parser {
 private:
     std::uint64_t total_message_count {};
+    std::string desired_stock_ticker;
+    std::uint16_t desired_stock_locate {};
+
 
 public:
+    Parser(std::string ticker_param);
     void add_a(const unsigned char* msg, Book& order_book);
     void add_f(const unsigned char* msg, Book& order_book);
     void execute_e(const unsigned char* msg, Book& order_book);
@@ -47,6 +53,7 @@ public:
     void cancel_x(const unsigned char* msg, Book& order_book);
     void delete_d(const unsigned char* msg, Book& order_book);
     void replace_u(const unsigned char* msg, Book& order_book);
+    void get_locate_r(const unsigned char*);
 
     std::uint64_t get_total_message_count();
 };
