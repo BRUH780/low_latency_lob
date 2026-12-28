@@ -2,7 +2,7 @@
 #include <string>
 #include <cstdint>
 #include <vector>
-#include <map>
+#include <unordered_map>
 
 std::uint64_t count_total_messages(std::string path);
 
@@ -26,15 +26,15 @@ public:
 
 class Book {
 private:
-    std::vector<Order> buy, sell;
+    std::unordered_map<std::uint64_t, Order> all_orders;
 
 public:
     void add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp);
     void execute_order(std::uint64_t ref, std::uint64_t shares);
     void delete_order(std::uint64_t ref);
     void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp);
-    std::vector<Order> get_buy();
-    std::vector<Order> get_sell();
+    std::unordered_map<std::uint64_t, Order> get_all_orders();
+
 };
 
 class Parser {

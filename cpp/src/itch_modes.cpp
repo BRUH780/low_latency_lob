@@ -41,7 +41,7 @@ std::uint64_t count_total_messages(std::string path) {
 Order::Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param) {
         ref = ref_param;
         if (time_param <= 864e11) {timestamp = time_param;}
-        shares = shares_param;
+        if (shares != 0) {shares = shares_param;}
         price = price_param;
         if (side_param == 'B' or side_param == 'S') {side = side_param;}
     }
@@ -50,76 +50,45 @@ Order::Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param
 // order executed/ cancelled : E, C, X (all will have same effect on the book)
 // order deleted: D
 // order replaced: U
+// matching stock ticker to stock locate: R
 // these are all the orders relevant to a L3 LOB
 
 void Book::add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp) {
     Order add_order(side, ref, price, shares, timestamp);
-    if (add_order.side == 'B') {
-        buy.push_back(add_order);
-    }
-    else if (add_order.side == 'S') {
-        sell.push_back(add_order);
-    }
-    else {std::cout << "This should not appear (add_order)" << std::endl;}
+    all_orders[ref] = add_order;
 }
 
 void Book::execute_order(std::uint64_t ref, std::uint64_t shares) {
-    auto it_b = std::ranges::find(buy, ref, &Order::ref);
-    auto it_s = std::ranges::find(sell, ref, &Order::ref);
-    if (it_b != buy.end()) {
-        auto it = std::ranges::find(buy, ref, &Order::ref);   
-        if (it != buy.end()) {          
-            it->shares -= shares;
-            if (it->shares == 0) {
-                buy.erase(it);
-            }
+    if (all_orders.contains(ref)) {
+        all_orders[ref].shares -= shares;
+        if (all_orders[ref].shares == 0) {
+            all_orders.erase(ref);
         }
     }
-    else if (it_s != sell.end()) {
-        auto it = std::ranges::find(sell, ref, &Order::ref);   
-        if (it != sell.end()) {          
-            it->shares -= shares;
-            if (it->shares == 0) {
-                sell.erase(it);
-            }
-        }
+    else {
+        std::cout << "Could not execute " << ref << std::endl;
     }
-    else {std::cout << "This should not appear (execute order) "<< ref << std::endl;}
 }
 
 void Book::delete_order(std::uint64_t ref) {
-    auto it_b = std::ranges::find(buy, ref, &Order::ref);
-    auto it_s = std::ranges::find(sell, ref, &Order::ref);
-    if (it_b != buy.end()) {
-        auto it = std::ranges::find(buy, ref, &Order::ref);
-        if (it != buy.end()) {
-            buy.erase(it);
-        }
+    if (all_orders.contains(ref)) {
+        all_orders.erase(ref);
     }
-    else if (it_s != sell.end()) {
-        auto it = std::ranges::find(sell, ref, &Order::ref);
-        if (it != sell.end()) {
-            sell.erase(it);
-        }
+    else {
+        std::cout << "Could not delete" <<  ref << std::endl;
     }
-    else {std::cout << "This should not appear (delete order) " << ref << std::endl;}
 }
 
 void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp) {
-    auto it_b = std::ranges::find(buy, original_order_ref, &Order::ref);
-    auto it_s = std::ranges::find(sell, original_order_ref, &Order::ref);
-    if (it_b != buy.end()) {
-        Order new_order('B', new_order_ref, price, shares, timestamp);
-        buy.erase(it_b);
-        buy.push_back(new_order);
+    if (all_orders.contains(original_order_ref)) {
+        char side = all_orders[original_order_ref].side;
+        Order new_order(side, new_order_ref, price, shares, timestamp);
+        all_orders.erase(original_order_ref);
+        all_orders[new_order_ref] = new_order;
     }
-    else if (it_s != sell.end()) {
-        Order new_order('S', new_order_ref, price, shares, timestamp);
-        sell.erase(it_s);
-        sell.push_back(new_order);
+    else {
+        std::cout << "Could not replace " << original_order_ref << " with " << new_order_ref << std::endl;
     }
-    else {std::cout << "This should not appear (replace_order)" << std::endl;}
 }
 
-std::vector<Order> Book::get_buy() {return buy;}
-std::vector<Order> Book::get_sell() {return sell;}
+std::unordered_map<std::uint64_t, Order> Book::get_all_orders() {return all_orders;}
