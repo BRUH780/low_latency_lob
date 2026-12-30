@@ -8,20 +8,21 @@ const std::string input_path {"/home/zhixuan/projects/low_latency_lob/data/raw/i
 const std::string output_dir {"/home/zhixuan/projects/low_latency_lob/data/parsed/parsed.csv"};
 
 int main(int argc, char **argv) {
-    std::string mode = "book";
-    std::string stock_ticker = "AAPL";
+    std::string mode {"book"};
+    std::string stock_ticker {"AAPL"};
+    std::string snapshot_time_hours {"09:31:00"};
     if (argc == 2) {mode = argv[1];}
     if (mode != "book" && mode != "parse" && mode!= "count") {return 1;}
 
     if (mode == "count") {
         std::uint64_t msgs = count_total_messages(input_path);
-        std::cout << "Total message in the Binary File: " << msgs << std::endl;
+        std::cout << "Total messages in the Binary File: " << msgs << std::endl;
     }
     else if (mode == "book") {
         std::vector<unsigned char> buffer(4*1024*1024);
         std::ifstream file(input_path);
         Book order_book;
-        Parser parser(stock_ticker);
+        Parser parser(stock_ticker, snapshot_time_hours);
         while (true) {
             file.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
             const unsigned char* p = buffer.data();
@@ -47,7 +48,7 @@ int main(int argc, char **argv) {
                     p += msg_len-1;  // msg types that are unrelated to order book.
 
                     std::uint64_t count = parser.get_total_message_count();
-                    if (count % 50000000 == 0 && count != 0) {
+                    if (count % 100000000 == 0 && count != 0) {
                         std::cout << count << std::endl;
                     }
                 }  
@@ -58,8 +59,7 @@ int main(int argc, char **argv) {
                 file.seekg(-static_cast<std::streamoff>(leftover), std::ios::cur);
             }
         }
-
-    // visualization stuff
+    order_book.visualise_book(3);
     }
 }
 

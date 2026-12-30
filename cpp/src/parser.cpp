@@ -13,6 +13,7 @@ std::string parse_alpha(const unsigned char* msg, std::uint8_t num_bytes) {
     for (int i = 0; i < num_bytes; i++) {
         field += msg[i];
     }
+    field.erase(field.find_last_not_of(' ') + 1);
     return field;
 }
 
@@ -131,28 +132,36 @@ void Parser::replace_u(const unsigned char* msg, Book& order_book) {
 
 void Parser::get_locate_r(const unsigned char* msg) {
     char type = 'R';
-    std::uint16_t locate        = parse_int(msg, 2);
-    std::uint16_t tracking      = parse_int(msg+2, 2);
-    std::uint64_t timestamp     = parse_int(msg+4, 6);
-    std::string   ticker        = parse_alpha(msg+10, 8);
+    std::uint16_t locate = parse_int(msg, 2);
+    std::uint16_t tracking = parse_int(msg+2, 2);
+    std::uint64_t timestamp = parse_int(msg+4, 6);
+    std::string ticker = parse_alpha(msg+10, 8);
     if (ticker == desired_stock_ticker) {
         desired_stock_locate = locate;
     }
-    char          market_cat    = parse_char(msg+18);
-    char          fin_status    = parse_char(msg+19);
-    std::uint32_t round_lot     = parse_int(msg+20, 4);
-    char          round_only    = parse_char(msg+24);
-    char          issue_class   = parse_char(msg+25);
-    std::string   issue_subtype = parse_alpha(msg+26, 2);
-    char          authenticity  = parse_char(msg+28);
-    char          short_sale    = parse_char(msg+29);
-    char          ipo_flag      = parse_char(msg+30);
-    char          luld_tier     = parse_char(msg+31);
-    char          etp_flag      = parse_char(msg+32);
-    std::uint32_t etp_leverage  = parse_int(msg+33, 4);
-    char          inverse       = parse_char(msg+37);
+    char market_cat = parse_char(msg+18);
+    char fin_status = parse_char(msg+19);
+    std::uint32_t round_lot = parse_int(msg+20, 4);
+    char round_only = parse_char(msg+24);
+    char issue_class = parse_char(msg+25);
+    std::string issue_subtype = parse_alpha(msg+26, 2);
+    char authenticity = parse_char(msg+28);
+    char short_sale = parse_char(msg+29);
+    char ipo_flag = parse_char(msg+30);
+    char luld_tier = parse_char(msg+31);
+    char etp_flag = parse_char(msg+32);
+    std::uint32_t etp_leverage = parse_int(msg+33, 4);
+    char inverse = parse_char(msg+37);
 }
 
 std::uint64_t Parser::get_total_message_count() {
     return total_message_count;
+}
+
+std::uint16_t Parser::get_stock_locate() {
+    return desired_stock_locate;
+}
+
+std::uint64_t Parser::get_snapshot_time() {
+    return snapshot_time_ns;
 }

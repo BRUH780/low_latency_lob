@@ -32,7 +32,8 @@ public:
     void execute_order(std::uint64_t ref, std::uint64_t shares);
     void delete_order(std::uint64_t ref);
     void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp);
-    void visualise_book();
+    void visualise_book(const int n);
+    std::uint64_t get_all_orders_size();
 };
 
 class Parser {
@@ -53,4 +54,6 @@ public:
     void replace_u(const unsigned char* msg, Book& order_book);
     void get_locate_r(const unsigned char*);
     std::uint64_t get_total_message_count();
+    std::uint16_t get_stock_locate();
+    std::uint64_t get_snapshot_time();
 };

@@ -6,6 +6,8 @@
 #include <fstream>
 #include <iostream>
 #include <functional>
+#include <iomanip>
+#include <algorithm>
 
 // count total messages in the day
 std::uint64_t count_total_messages(std::string path) {
@@ -40,7 +42,7 @@ std::uint64_t count_total_messages(std::string path) {
 Order::Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param) {
         ref = ref_param;
         if (time_param <= 864e11) {timestamp = time_param;}
-        if (shares != 0) {shares = shares_param;}
+        if (shares_param != 0) {shares = shares_param;}
         price = price_param;
         if (side_param == 'B' or side_param == 'S') {side = side_param;}
     }
@@ -51,6 +53,10 @@ Order::Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param
 // order replaced: U
 // matching stock ticker to stock locate: R
 // these are all the orders relevant to a L3 LOB
+
+std::uint64_t Book::get_all_orders_size() {
+    return all_orders.size();
+}
 
 void Book::add_order(char side, std::uint64_t ref, std::uint64_t price, std::uint64_t shares, std::uint64_t timestamp) {
     Order add_order(side, ref, price, shares, timestamp);
@@ -90,6 +96,46 @@ void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_ord
     }
 }
 
-void Book::visualise_book() {
+void Book::visualise_book(const int n) {
+    std::map<std::uint64_t, std::vector<Order>> asks;
+    std::map<std::uint64_t, std::vector<Order>, std::greater<>> bids;
+    for (const auto& [ref, o] : all_orders) {
+        if (o.side == 'B') {bids[o.price].push_back(o);}
+        else {asks[o.price].push_back(o);}
+    }
+    std::vector<std::uint64_t> highest_bids, lowest_asks;
+    for (auto& [price, _] : bids) {
+        highest_bids.push_back(price);
+    }
+    for (auto& [price, _] : asks) {
+        lowest_asks.push_back(price);
+    }
+    std::uint64_t spread = lowest_asks[0] - highest_bids[0];
 
+    std::cout << "L3 Order Book" << std::endl;
+    std::cout << "----------------------------------------------" << std::endl;
+    std::cout << "EARLIEST --------------> LATEST (FIFO)" << std::endl;
+    for (int i = 0; i < n; i++){
+        std::cout << "ASK: $" << static_cast<double>(lowest_asks[n-i-1] / 10000.0) << " |";
+        std::vector<Order> current_price = asks[lowest_asks[n-i-1]];
+        std::sort(current_price.begin(), current_price.end(),
+          [](const Order& a, const Order& b) { return a.timestamp < b.timestamp; });
+        for (int j = 0; j < current_price.size(); j++) {
+            std::cout << " REF: " << current_price[j].ref << " SHARES: " << current_price[j].shares << " |";
+        }
+        std::cout << "\n"; 
+    }
+    
+    std::cout << "---------- SPREAD: $" << static_cast<double>(spread) / 10000.0 << " ----------" << std::endl;
+    
+    for (int i = 0; i < n; i++){
+        std::cout << "BID: $" << static_cast<double>(highest_bids[i] / 10000.0) << " | ";
+        std::vector<Order> current_price = bids[highest_bids[i]];
+        std::sort(current_price.begin(), current_price.end(),
+          [](const Order& a, const Order& b) { return a.timestamp < b.timestamp; });
+        for (int j = 0; j < current_price.size(); j++) {
+            std::cout << " REF: " << current_price[j].ref << " SHARES: " << current_price[j].shares << " |";
+        }
+        std::cout << "\n";     
+    }    
 }
