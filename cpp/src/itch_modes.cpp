@@ -4,7 +4,6 @@
 #include <map>
 #include <cstdint>
 #include <fstream>
-#include <algorithm>
 #include <iostream>
 #include <functional>
 
@@ -91,4 +90,6 @@ void Book::replace_order(std::uint64_t original_order_ref, std::uint64_t new_ord
     }
 }
 
-std::unordered_map<std::uint64_t, Order> Book::get_all_orders() {return all_orders;}
+void Book::visualise_book() {
+
+}

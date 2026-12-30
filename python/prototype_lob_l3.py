@@ -124,4 +124,4 @@ class OrderBook():
 book = OrderBook(df)
 book.construct_book()
 book.compute_l1_lob()
-book.compute_l3_lob(10)
+book.compute_l3_lob(3)

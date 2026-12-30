@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
                     p += msg_len-1;  // msg types that are unrelated to order book.
 
                     std::uint64_t count = parser.get_total_message_count();
-                    if (count % 10000000 == 0 && count != 0) {
+                    if (count % 50000000 == 0 && count != 0) {
                         std::cout << count << std::endl;
                     }
                 }  
@@ -58,6 +58,8 @@ int main(int argc, char **argv) {
                 file.seekg(-static_cast<std::streamoff>(leftover), std::ios::cur);
             }
         }
+
+    // visualization stuff
     }
 }
 

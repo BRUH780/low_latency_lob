@@ -19,7 +19,6 @@ public:
     std::uint64_t shares {};
     std::uint64_t timestamp {};
     char side {};
-
     Order() = default;
     Order(char side_param, std::uint64_t ref_param, std::uint64_t price_param, std::uint64_t shares_param, std::uint64_t time_param);
 };
@@ -33,8 +32,7 @@ public:
     void execute_order(std::uint64_t ref, std::uint64_t shares);
     void delete_order(std::uint64_t ref);
     void replace_order(std::uint64_t original_order_ref, std::uint64_t new_order_ref, std::uint64_t shares, std::uint64_t price, std::uint64_t timestamp);
-    std::unordered_map<std::uint64_t, Order> get_all_orders();
-
+    void visualise_book();
 };
 
 class Parser {
@@ -42,10 +40,10 @@ private:
     std::uint64_t total_message_count {};
     std::string desired_stock_ticker;
     std::uint16_t desired_stock_locate {};
-
+    std::uint64_t snapshot_time_ns {};
 
 public:
-    Parser(std::string ticker_param);
+    Parser(std::string ticker_param, std::string snapshot_param);
     void add_a(const unsigned char* msg, Book& order_book);
     void add_f(const unsigned char* msg, Book& order_book);
     void execute_e(const unsigned char* msg, Book& order_book);
@@ -54,6 +52,5 @@ public:
     void delete_d(const unsigned char* msg, Book& order_book);
     void replace_u(const unsigned char* msg, Book& order_book);
     void get_locate_r(const unsigned char*);
-
     std::uint64_t get_total_message_count();
 };
